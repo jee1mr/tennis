@@ -1,4 +1,4 @@
-# Palm Court Tennis
+# Fedal Tennis
 
 [Play in your browser](https://jeevanmr.com/tennis/)
 
