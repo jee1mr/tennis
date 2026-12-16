@@ -1,6 +1,6 @@
 # Fedal Tennis
 
-This is a local, unofficial tennis game. The player art is a 3D adaptation of the three photographs Jeevan supplied for this project, `rafa-1.jpeg`, `rafa-2.jpeg` and `federer.jpeg`. The court and the two texture sheets were generated with ImageGen. Player geometry, racket geometry, game logic and sound mixing are original. The prototype does not use footage or audio from the Astra rally.
+An unofficial fan game by Jeevan M R. The court and player textures were created with ImageGen.
 
 ## Motion
 

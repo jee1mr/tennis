@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="../style.css?v=2"></head>
 <body><nav><a href="./">Play tennis</a> <a href="../projects/">Projects</a></nav><main>
 <h1>Fedal Tennis</h1>
-<p>This is an unofficial fan game by Jeevan M R. The player art is a 3D adaptation of the three photographs used as references, <code>rafa-1.jpeg</code>, <code>rafa-2.jpeg</code> and <code>federer.jpeg</code>. The court and the two texture sheets were generated with ImageGen. Player geometry, racket geometry, game logic and sound mixing are original. The prototype does not use footage or audio from the Astra rally.</p>
+<p>An unofficial fan game by Jeevan M R. The court and player textures were created with ImageGen.</p>
 <h2>Motion</h2>
 <p>Julie Emmerson, Laurie Needham, Sean Williams and Steffi Colyer (2026), <a href="https://doi.org/10.6084/m9.figshare.32085123.v1">Markerless Motion Capture Data of Tennis Players Derived with Varying System Specifications</a>, figshare, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <p>The source is a set of anonymized tennis drills. No claim is made that the pictured players performed the captured motion. We used excerpts from the first drill of participants 04, 06, 07 and 09, aligned the strokes at impact, filtered and normalized the joint data, mirrored the left-handed trial into a common coordinate system, combined the toe landmarks, removed hand markers and packed the tracks at 50 Hz. <code>tools/pack_motion.py</code> reproduces the conversion. The game retargets these clips to two players at runtime. It generates racket orientation, grip corrections, idle poses, shuffles, shot transitions and changes of direction separately.</p>
