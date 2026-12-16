@@ -1,0 +1,26 @@
+<!doctype html><style>html,body{margin:0;background:#486875}canvas{position:absolute;left:0;top:0}body{height:941px}#court{width:1672px;height:941px;position:absolute;background:url(court.png)}</style>
+<div id="court"></div><canvas width="1672" height="941"></canvas>
+<script src="assets/kits.js"></script>
+<script src="assets/motion.js"></script>
+<script src="src/math.js"></script>
+<script src="src/rig.js"></script>
+<script src="src/model.js"></script>
+<script src="src/renderer.js"></script>
+<script>
+let renderer=Players.create(document.querySelector('canvas'))
+let A={x:0,z:12.65,id:0,end:1,vx:0,vz:0,cycle:0}
+let B={x:0,z:-12.65,id:1,end:-1,vx:0,vz:0,cycle:0}
+function view(t=0,key='ready',zoom=1,person=0,side=1,height=1,point=false,reverse=false){
+ let two=[A,B]
+ let poses=two.map(a=>{
+   const p={...a};if(reverse)p.id=1-p.id
+   if(key!=='ready')p.stroke={style:key,clip:Rig.clipFor(p.id,side,key,height),at:0,side,point:point?[p.x+(key==='serve'?.14:side)*Rig.basis(p)[0],height,p.z-p.end*.45]:null}
+   const r=Rig.pose(p,t,[0,1,0]);return {p,r}
+ })
+ let cam=zoom===1?[836,470.5,1]:[836,person?220:650,zoom]
+ document.querySelector('#court').style.display=zoom===1?'block':'none'
+ renderer.draw(poses,t,cam)
+ return [renderer.gl.getError(),poses.map(({r})=>r.world(r.tip))]
+}
+renderer.ready.then(()=>view())
+</script>
