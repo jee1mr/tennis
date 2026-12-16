@@ -83,7 +83,7 @@
    <button id="last"><svg><use href="#i-replay"/></svg><span>Watch last point</span></button>
  </section>
  <section id="controls" hidden>
-   <p>Footwork is automatic. Release at the bounce for a drive or just before contact for a volley or smash. With timing assist, tap early to block a volley.</p>
+   <p><span id="footworkHelp">Footwork is automatic.</span> Release at the bounce for a drive or just before contact for a volley or smash. With timing assist, tap early to block a volley.</p>
    <div class="fingerlist">
     <p><b>Serve</b> Tap Serve for a steady start. For more power, touch and hold the court or the pad. Lift at the top of the toss.</p>
     <p><b>Return</b> Touch and drag sideways to aim, then lift to hit. Use the shot buttons to switch between topspin, flat, slice, drop and lob.</p>
@@ -97,8 +97,9 @@
      <div>Prepare, then hit <kbd>Hold & release Space</kbd></div>
      <div>Topspin / kick serve <kbd>↑</kbd></div>
      <div>Slice / slice serve <kbd>↓</kbd></div>
-     <div>Drop shot or volley / lob <span><kbd>D</kbd> <kbd>L</kbd></span></div>
-     <div>Approach / retreat <span><kbd>W</kbd> <kbd>S</kbd></span></div>
+     <div>Drop shot or volley / lob <span><kbd id="dropKey">D</kbd> <kbd>L</kbd></span></div>
+     <div id="autoKeys">Approach / retreat <span><kbd>W</kbd> <kbd>S</kbd></span></div>
+     <div id="manualKeys" hidden>Move <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span></div>
      <div>Replay / pause <span><kbd>R</kbd> <kbd>Esc</kbd></span></div>
    </div>
    <p>Hold a shot key while releasing. Leave it off for a flat drive. Tap Space to serve. Tap again to shorten the routine, or hold and release at the top of the toss for more pace.</p>
@@ -112,6 +113,8 @@
    <label>Format<select id="format"><option value="breaker">Tie-break to 7</option><option value="set">One set</option><option value="match">Best of 3 sets</option><option value="practice">Practice rally</option></select></label>
    <label id="opponent">Opponent<select id="level"><option value="0">Club</option><option value="1" selected>Tour</option><option value="2">Pro</option></select></label>
    <label id="feeder" hidden>Practice feed<select id="drill"><option value="mixed">Mixed shots</option><option value="forehand">Forehands</option><option value="backhand">Backhands</option><option value="alternate">Alternate sides</option><option value="volley">Volleys</option></select></label>
+   <label>Manual movement (WASD)<input type="checkbox" id="manual"></label>
+   <p id="manualNote" hidden>Move to the white ring and recover after each shot. Aim with the arrows. Use X for drop shots.</p>
    <label>Timing assist<input type="checkbox" id="assist" checked></label>
    <label id="routineLabel">Full serve routines<input type="checkbox" id="routines" checked></label>
    <p id="assistNote">Hold through contact for a safe return. Releasing at the bounce lets you hit harder.</p>

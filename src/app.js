@@ -30,6 +30,11 @@ const App=(()=>{
       audio.event(e)
       if(e.type==='ready')stroke='flat'
     })
+    $('manual').checked=!!opts.manual
+    show('manualKeys',game.manual)
+    show('autoKeys',!game.manual)
+    text('dropKey',null,game.manual?'X':'D')
+    text('footworkHelp',null,game.manual?'Use WASD to position yourself before pressing Space to receive. Keep moving through the toss and rally. With hints on, the white ring marks your stance.':'Footwork is automatic. Enable WASD movement in New match.')
     $('choose').value=opts.watch?'watch':opts.player
     $('drill').value=opts.drill
     $('level').value=opts.level;$('format').value=opts.format;$('assist').checked=opts.assist
@@ -141,12 +146,14 @@ const App=(()=>{
   }
   function updateMode(){
     const watch=$('choose').value==='watch',practice=$('format').value==='practice'
+    $('manual').disabled=watch
+    show('manualNote',!watch&&$('manual').checked)
     $('assist').disabled=watch||practice;$('level').disabled=practice
     show('feeder',practice&&!watch);show('opponent',!practice)
     show('routineLabel',!practice)
     text('new',null,practice?'Start practice':'Start new match')
     text('assistNote',null,watch?'Both players play automatically. Press R to replay a point.':
-      practice&&$('drill').value==='volley'?'Serve to follow the ball to the net. Tap early to block, or release just before contact to punch the volley.':
+      practice&&!$('manual').checked&&$('drill').value==='volley'?'Serve to follow the ball to the net. Tap early to block, or release just before contact to punch the volley.':
       practice?'Choose a feed to practise a stroke. Wait for an automatic return or time the shot yourself.':
       $('assist').checked?'Hold through contact for a safe return. Release at the bounce for more pace.':
       'Release to hit. Holding the button through contact will miss the ball.')
@@ -157,7 +164,7 @@ const App=(()=>{
     $('game').classList.remove('busy')
   }
   function shotChoice(){
-    return keys.has('KeyD')?'drop':keys.has('KeyL')||keys.has('KeyQ')?'lob':
+    return keys.has(game.manual?'KeyX':'KeyD')?'drop':keys.has('KeyL')||keys.has('KeyQ')?'lob':
       keys.has('ArrowUp')?'top':keys.has('ArrowDown')?'slice':stroke
   }
   function begin(){
@@ -179,6 +186,10 @@ const App=(()=>{
     if(!manualPause&&!replay){game.style(shotChoice());game.release()}
   }
   function stepLive(){
+    if(game.manual){
+      game.keys.dx=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+      game.keys.dz=Number(keys.has('KeyS'))-Number(keys.has('KeyW'))
+    }
     const dir=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
     if(dir)game.aim(game.keys.aim+dir*step*2.73)
     game.style(shotChoice())
@@ -228,7 +239,7 @@ const App=(()=>{
         b.hidden=serving&&['drop','lob'].includes(key)
         if(key==='top'&&b.textContent!==(serving?'Kick':'Topspin'))b.textContent=serving?'Kick':'Topspin'
       }
-      show('touchNet',!toss)
+      show('touchNet',!toss&&!g.manual)
       $('touchNet').classList.toggle('active',g.players[0].rush)
       text('touchNet',null,g.players[0].rush?'Back':'Net')
     }
@@ -271,7 +282,8 @@ const App=(()=>{
     let target=null
     if((ready||toss)&&g.serving===0)target=Play.targetServe(g.players[0],g.box,aim,s.second)
     if(incoming)target=Play.target(g.players[0],g.touchVolley(g.plan)?'drop':g.plan.front||style,aim,g.pending?.pace??.61)
-    return {target,accuracy:g.keys.held?V.clamp((g.clock-g.keys.since)*1.43):0}
+    const stance=incoming&&g.manual?[g.plan.x,0,g.plan.z]:null
+    return {target,stance,accuracy:g.keys.held?V.clamp((g.clock-g.keys.since)*1.43):0}
   }
   function startReplay(){
     const data=game.replaySource
@@ -357,11 +369,11 @@ const App=(()=>{
     const choose=$('choose').value
     audio.enable();audio.stop()
     reset({format:$('format').value,level:+$('level').value,player:choose==='1'?1:0,
-      watch:choose==='watch',assist:$('assist').checked,drill:$('drill').value,routines:$('routines').checked})
+      watch:choose==='watch',manual:$('manual').checked,assist:$('assist').checked,drill:$('drill').value,routines:$('routines').checked})
     close()
     if(opts.watch)begin()
   }
-  for(const id of ['choose','format','assist','drill'])$(id).onchange=updateMode
+  for(const id of ['choose','format','assist','manual','drill'])$(id).onchange=updateMode
   $('resume').onclick=()=>{if(game.stage==='over')reset(opts);close()}
   $('close').onclick=close
   menu.oncancel=e=>{e.preventDefault();close()}
@@ -379,7 +391,7 @@ const App=(()=>{
   }
   document.addEventListener('keydown',e=>{
     if(menu.open||e.metaKey||e.ctrlKey||e.altKey)return
-    if(!['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyD','KeyQ','KeyL','KeyW','KeyS','KeyR','KeyM','KeyF','KeyH','KeyG','Escape','KeyP'].includes(e.code))return
+    if(!['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyX','KeyD','KeyQ','KeyL','KeyW','KeyS','KeyR','KeyM','KeyF','KeyH','KeyG','Escape','KeyP'].includes(e.code))return
     e.preventDefault()
     if(e.repeat&&!(replay&&!e.shiftKey&&['ArrowLeft','ArrowRight'].includes(e.code)))return
     const k=e.code

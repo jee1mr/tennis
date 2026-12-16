@@ -3,7 +3,7 @@
 // state and never advance the ball or a player's feet on their own clocks.
 class Tennis {
   constructor(options={},onEvent=()=>{}){
-    this.options={level:1,format:'breaker',player:0,watch:false,assist:true,routines:true,drill:'mixed',...options}
+    this.options={level:1,format:'breaker',player:0,watch:false,manual:false,assist:true,routines:true,drill:'mixed',...options}
     this.score=new MatchScore(this.options.format)
     this.onEvent=onEvent
     this.seed=options.seed??Math.floor(Math.random()*4294967295)
@@ -26,6 +26,7 @@ class Tennis {
   }
   scatter(){return (this.random()+this.random()+this.random()-1.5)*1.32}
   human(i){return i===0&&!this.options.watch}
+  get manual(){return this.options.manual&&!this.options.watch}
   get serving(){return this.score.server}
   get practice(){return this.score.practice}
   get netDrill(){return this.practice&&!this.options.watch&&this.options.drill==='volley'}
@@ -64,7 +65,7 @@ class Tennis {
     this.started=this.clock
     this.keys.held=false;this.keys.aim=0
     this.players=[this.player(0),this.player(1)]
-    if(this.netDrill)this.players[0].rush=true
+    if(this.netDrill&&!this.manual)this.players[0].rush=true
     const server=this.players[this.serving],receiver=this.players[1-this.serving]
     const side=server.end*this.score.side
     this.box=-side
@@ -198,6 +199,7 @@ class Tennis {
   aim(n){this.keys.aim=V.clamp(n,-1,1)}
   style(name){this.keys.style=name}
   rush(yes){
+    if(this.manual)return
     if(this.human(0)&&['ready','toss','rally'].includes(this.stage)){
       const p=this.players[0]
       if(yes===p.tactic)return
@@ -269,6 +271,7 @@ class Tennis {
   }
   profile(i){
     const profile=Play.profile(this.players[i],this.level,this.human(i))
+    if(this.manual&&i===0)profile.steer=true
     if(this.practice)profile.training=true
     return profile
   }
@@ -373,12 +376,29 @@ class Tennis {
   touchVolley(plan){
     return plan.front==='volley'&&(plan.decision?.style??this.pending?.style??this.keys.style)==='drop'
   }
+  steer(p,dt,plan,left){
+    // Within one stride, let the swing plant the feet. Keep the normal
+    // acceleration and reach checks so a late change of direction can miss.
+    if(plan&&!this.miss&&left>=-.001&&left<=.32&&
+       Math.hypot(plan.x-p.x,plan.z-p.z)<=1.05)plan.plant=true
+    if(plan?.plant&&!this.miss){
+      this.stepFoot(p,dt,[plan.x,plan.z],this.profile(0).speed,left)
+    }else{
+      const {dx=0,dz=0}=this.keys
+      this.stepFoot(p,dt,[p.x+dx*2,p.z+dz*2],dx||dz?this.profile(0).speed:0)
+    }
+    if(Math.abs(p.x)>5.74){p.x=V.clamp(p.x,-5.74,5.74);p.vx=0}
+    if(p.z<1.32||p.z>Play.courtLimit){p.z=V.clamp(p.z,1.32,Play.courtLimit);p.vz=0}
+    p.rush=p.z<8.4
+  }
   motion(dt,elapsed){
     const i=this.hitter,h=this.players[i],r=this.players[1-i],plan=this.plan
-    if(elapsed>.231)this.stepFoot(h,dt,h.recovery,h.rush?5.24:3.62)
+    if(this.manual&&i===0&&elapsed>.16)this.steer(h,dt)
+    else if(elapsed>.231)this.stepFoot(h,dt,h.recovery,h.rush?5.24:3.62)
     else if(h.vx||h.vz)this.stepFoot(h,dt,[h.x,h.z],0)
     const left=plan?plan.time-elapsed:-1
-    if(left<-.001||elapsed+1e-8<plan.reaction){
+    if(this.manual&&i===1)this.steer(r,dt,plan,left)
+    else if(left<-.001||elapsed+1e-8<plan.reaction){
       if(r.vx||r.vz)this.stepFoot(r,dt,[r.x,r.z],0)
     }else this.stepFoot(r,dt,[plan.x,plan.z],this.profile(1-i).speed,left)
     if(left<-.001)return
@@ -542,6 +562,9 @@ class Tennis {
   }
   step(dt){
     this.clock+=dt
+    if(this.manual&&this.serving===1&&(this.stage==='ready'||this.stage==='toss')){
+      this.steer(this.players[0],dt)
+    }
     if(this.stage==='ready'){
       const server=this.players[this.serving]
       server.stroke={...server.stroke,at:this.clock+server.stroke.routine.duration}

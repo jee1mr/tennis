@@ -344,3 +344,67 @@ test('Replay jumps to exact contact frames, wraps, and leaves the point unchange
   assert.equal(g.clock,time)
   assert.deepEqual(g.score.snapshot(),score)
 })
+
+test('Manual footwork requires getting into range even with timing assist',()=>{
+  const stationary=returnComing({manual:true})
+  const p=stationary.players[0]
+  const start=[p.x,p.z]
+  stationary.press()
+  until(stationary,g=>g.miss||g.hits===3)
+  assert.deepEqual([p.x,p.z],start)
+  assert.equal(stationary.feedback,'Out of reach')
+
+  const g=returnComing({manual:true})
+  g.press()
+  const player=g.players[0]
+  until(g,()=>{
+    if(g.hits===3||g.miss)return true
+    const dx=g.plan.x-player.x,dz=g.plan.z-player.z
+    g.keys.dx=Math.abs(dx)>.45?Math.sign(dx):0
+    g.keys.dz=Math.abs(dz)>.45?Math.sign(dz):0
+    return false
+  })
+  assert.equal(g.hits,3)
+  checkHit(g.snapshot())
+})
+
+test('Manual movement stays on court and watch mode retains automatic footwork',()=>{
+  const g=new Tennis({manual:true})
+  const p=g.players[0]
+  for(const dir of [1,-1]){
+    g.keys.dx=g.keys.dz=dir
+    for(let i=0;i<480;i++)g.steer(p,dt)
+    assert.equal(p.x,dir*5.74)
+    assert.equal(p.z,dir===1?Play.courtLimit:1.32)
+    assert.equal(p.rush,dir===-1)
+  }
+  assert.equal(new Tennis({manual:true,watch:true}).manual,false)
+})
+
+test('The receiver can position before Space and move through the toss without resetting at contact',()=>{
+  for(const manual of [true,false]){
+    const g=new Tennis({manual,seed:1,routines:false})
+    g.score.award(0)
+    g.prepare()
+    assert.equal(g.serving,1)
+    const p=g.players[0],x=p.x,z=p.z
+    g.keys.dx=1
+    for(let i=0;i<48;i++)g.step(dt)
+    g.keys.dx=0
+    for(let i=0;i<60;i++)g.step(dt)
+    assert.equal(g.stage,'ready')
+    if(manual)assert.ok(p.x>x+1)
+    else assert.equal(p.x,x)
+    const chosen=p.x
+    g.press()
+    assert.equal(g.record.frames[0].players[0].x,chosen)
+    g.keys.dz=-1
+    for(let i=0;i<36;i++)g.step(dt)
+    assert.equal(g.stage,'toss')
+    g.keys.dz=0
+    until(g,g=>g.hits===1)
+    assert.equal(p.x,chosen)
+    if(manual)assert.ok(p.z<z-1)
+    else assert.equal(p.z,z)
+  }
+})

@@ -35,7 +35,7 @@ const Play = (() => {
     const bounce=f.bounces[0]
     const sign=p.end, across=Rig.basis(p)[0], start=sign*p.z
     const goingIn=p.rush||start<8.4
-    const desired=p.rush?3.65:home[p.id]
+    const desired=pro.steer?start:p.rush?3.65:home[p.id]
     let best=null
     const first=Math.max(elapsed+.18,f.serve?(bounce?.t??f.end)+.08:(f.net?.t??f.end)+.02)
     const last=Math.min(f.end-.008,(bounce?.t??f.end)+1.08)
@@ -68,7 +68,7 @@ const Play = (() => {
         // Prefer forehands when equally balanced. Avoid changing direction
         // through the ball or taking a defensive half-volley without cause.
         const drillPenalty=wing&&side!==wing&&!front?3.8:0
-        const preference=pro.training?dist*.15:dist*.065+(side<0?p.id===0?.19:.06:0)
+        const preference=pro.steer?dist*.55:pro.training?dist*.15:dist*.065+(side<0?p.id===0?.19:.06:0)
         const cost=drillPenalty+Math.max(0,-delay)*7+chase*.78+badContact*1.5+
           Math.abs(desired-root)*.24+time*.19+preference+
           (before?(overhead?-.87:goingIn?-.38:.3):0)+(!before&&time-bounce.t<.137?.34:0)
@@ -261,5 +261,5 @@ const Play = (() => {
     }
     return f
   }
-  return {profile,intercept,advance,recover,decide,serve,impact,hit,target,targetServe,face,home,levels}
+  return {courtLimit,profile,intercept,advance,recover,decide,serve,impact,hit,target,targetServe,face,home,levels}
 })()

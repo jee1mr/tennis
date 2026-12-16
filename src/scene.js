@@ -132,6 +132,14 @@ const Scene=(()=>{
     c.restore()
   }
   function target(c,opts){
+    if(opts.stance){
+      const [x,y,s]=project(opts.stance)
+      c.save()
+      c.beginPath();c.ellipse(x,y,s*.62,s*.22,0,0,2*Math.PI)
+      c.fillStyle='#ffffff26';c.fill()
+      c.strokeStyle='#ffffffd9';c.lineWidth=2.5;c.stroke()
+      c.restore()
+    }
     if(!opts.target)return
     const [x,y,s]=project(opts.target),k=opts.accuracy||0
     const r=s*(.34-k*.15)
