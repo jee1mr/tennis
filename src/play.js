@@ -104,10 +104,15 @@ const Play = (() => {
     const short=Math.abs(point[2])<9.9
     const central=Math.abs(point[0])<1.54
     const balanced=chase<.39&&point[1]>.62&&rally>1
-    const attack=!pressured&&(short||balanced&&rng()<pro.attack*(central?1.29:.62))
+    // Patience runs out. The longer the rally, the more readily a player
+    // pulls the trigger, and a receiver dragged wide leaves the open court.
+    const grind=smooth(3,13,rally)
+    const stretched=Math.abs(other.x)>1.75&&rally>1
+    const attack=!pressured&&(short||stretched&&rng()<.42+.45*pro.attack||
+      balanced&&rng()<pro.attack*(central?1.29:.62)*(1+1.8*grind))
     const net=Math.abs(other.z)<7.1
     const lane=rng()<.69?open:rng()<.62?cross:-open
-    let style=front||'flat',aim=lane*mix(.50,.967,rng()),rush=!!front
+    let style=front||'flat',aim=lane*mix(.50+.22*grind,.967,rng()),rush=!!front
     if(practice){
       style=front||(rng()<.72?'top':'flat')
       // Feed the requested side relative to the receiver's dominant arm.
@@ -136,7 +141,7 @@ const Play = (() => {
     if(front)aim=open*mix(.66,.925,rng())
     if(p.id===0&&side>0&&!attack&&!pressured&&!net&&!front&&rng()<.30)aim=.73
     const quality=clamp(.99-pro.error*rng()*.42-chase*.245-p.load*.09,.37,1)
-    const pace=clamp((attack?.86:pressured?.32:.52)+rng()*(attack?.15:.35))
+    const pace=clamp((attack?.86:pressured?.32:.52+.14*grind)+rng()*(attack?.15:.35))
     return {aim,style,rush,quality,pace}
   }
   function targetServe(server,box,aim,second){
